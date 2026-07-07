@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Trend Analysis - DSS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-chart-line me-2"></i>Production Trends</h4>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0"><h5 class="mb-0">Monthly Production</h5></div>
+            <div class="card-body"><canvas id="monthlyChart" height="120"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0"><h5 class="mb-0">Weekly Production</h5></div>
+            <div class="card-body"><canvas id="weeklyChart" height="120"></canvas></div>
+        </div>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0"><h5 class="mb-0">Monthly Data</h5></div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>Month</th><th>Planned</th><th>Actual</th><th>Efficiency</th><th>Cost</th></tr>
+            </thead>
+            <tbody>
+                {% for m in monthly_trend %}
+                <tr><td>{{ m.month }}</td><td>{{ m.planned }}</td><td>{{ m.actual }}</td><td>{{ m.efficiency }}%</td><td>${{ m.cost|floatformat:0 }}</td></tr>
+                {% empty %}<tr><td colspan="5" class="text-center text-muted">No data</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+{% if monthly_trend %}
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for m in monthly_trend %}'{{ m.month }}',{% endfor %}],
+        datasets: [
+            { label: 'Planned', data: [{% for m in monthly_trend %}{{ m.planned }},{% endfor %}], backgroundColor: '#2196F3', borderRadius: 4 },
+            { label: 'Actual', data: [{% for m in monthly_trend %}{{ m.actual }},{% endfor %}], backgroundColor: '#4CAF50', borderRadius: 4 }
+        ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+});
+{% endif %}
+{% if weekly_data %}
+new Chart(document.getElementById('weeklyChart'), {
+    type: 'line',
+    data: {
+        labels: [{% for w in weekly_data %}'{{ w.week }}',{% endfor %}],
+        datasets: [{
+            label: 'Actual',
+            data: [{% for w in weekly_data %}{{ w.actual }},{% endfor %}],
+            borderColor: '#FF5722', backgroundColor: 'rgba(255,87,34,0.1)', fill: true, tension: 0.4
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+});
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ record.item_name }} - DSS{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 d-flex justify-content-between">
+                <h5 class="mb-0">{{ record.item_name }}</h5>
+                <div>
+                    <a href="{% url 'inventory:edit' record.id %}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i> Edit</a>
+                    <a href="{% url 'inventory:delete' record.id %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Delete</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3 col-6">
+                        <div class="card bg-light border-0 text-center py-3">
+                            <small class="text-muted">In Stock</small>
+                            <h4 class="mb-0">{{ record.quantity_in_stock }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card bg-light border-0 text-center py-3">
+                            <small class="text-muted">Reorder Level</small>
+                            <h4 class="mb-0">{{ record.reorder_level }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card bg-light border-0 text-center py-3">
+                            <small class="text-muted">Unit Cost</small>
+                            <h4 class="mb-0">${{ record.unit_cost|floatformat:2 }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card bg-light border-0 text-center py-3">
+                            <small class="text-muted">Total Value</small>
+                            <h4 class="mb-0">${{ record.stock_value|floatformat:2 }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <table class="table">
+                    <tr><th>Category</th><td>{{ record.get_category_display }}</td></tr>
+                    <tr><th>Stock Status</th><td><span class="badge {% if record.stock_status == 'HEALTHY' %}bg-success{% elif record.stock_status == 'LOW' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ record.stock_status }}</span></td></tr>
+                    <tr><th>Last Updated</th><td>{{ record.last_updated|date:'Y-m-d H:i' }}</td></tr>
+                    <tr><th>Created</th><td>{{ record.created_at|date:'Y-m-d H:i' }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

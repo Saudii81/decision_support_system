@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Production Report - DSS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-cogs me-2"></i>Production Report</h4>
+    <div class="btn-group">
+        <a href="{% url 'reports:export' %}?type=production&format=csv" class="btn btn-outline-success btn-sm"><i class="fas fa-file-csv me-1"></i> CSV</a>
+        <a href="{% url 'reports:export' %}?type=production&format=excel" class="btn btn-outline-primary btn-sm"><i class="fas fa-file-excel me-1"></i> Excel</a>
+        <a href="{% url 'reports:export' %}?type=production&format=pdf" class="btn btn-outline-danger btn-sm"><i class="fas fa-file-pdf me-1"></i> PDF</a>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="reportTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>Date</th>
+                        <th>Department</th>
+                        <th>Planned</th>
+                        <th>Actual</th>
+                        <th>Efficiency</th>
+                        <th>Cost</th>
+                        <th>Cost/Unit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>{{ r.product_name }}</td>
+                        <td>{{ r.production_date }}</td>
+                        <td>{{ r.department.name }}</td>
+                        <td>{{ r.planned_quantity }}</td>
+                        <td>{{ r.actual_quantity }}</td>
+                        <td>{{ r.efficiency }}%</td>
+                        <td>${{ r.production_cost|floatformat:2 }}</td>
+                        <td>${{ r.cost_per_unit|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

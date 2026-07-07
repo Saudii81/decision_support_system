@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Analytics - DSS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Analytics Dashboard</h4>
+    <div>
+        <a href="{% url 'analytics:efficiency' %}" class="btn btn-outline-primary btn-sm">Efficiency</a>
+        <a href="{% url 'analytics:cost' %}" class="btn btn-outline-primary btn-sm">Cost</a>
+        <a href="{% url 'analytics:inventory' %}" class="btn btn-outline-primary btn-sm">Inventory</a>
+        <a href="{% url 'analytics:trends' %}" class="btn btn-outline-primary btn-sm">Trends</a>
+        <a href="{% url 'analytics:kpi' %}" class="btn btn-outline-primary btn-sm">KPI</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2 text-primary"></i>Monthly Production Trend</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyTrendChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="fas fa-chart-doughnut me-2 text-success"></i>Inventory Health</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="healthChart" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2 text-info"></i>Department Performance</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="deptChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0"><i class="fas fa-chart-pie me-2 text-warning"></i>Cost by Department</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="costChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const colors = ['#2196F3', '#4CAF50', '#FFC107', '#FF5722', '#9C27B0', '#00BCD4'];
+{% if monthly_trend %}
+new Chart(document.getElementById('monthlyTrendChart'), {
+    type: 'line',
+    data: {
+        labels: [{% for m in monthly_trend %}'{{ m.month }}',{% endfor %}],
+        datasets: [{
+            label: 'Planned',
+            data: [{% for m in monthly_trend %}{{ m.planned }},{% endfor %}],
+            borderColor: '#2196F3',
+            backgroundColor: 'rgba(33,150,243,0.1)',
+            fill: true, tension: 0.4
+        }, {
+            label: 'Actual',
+            data: [{% for m in monthly_trend %}{{ m.actual }},{% endfor %}],
+            borderColor: '#4CAF50',
+            backgroundColor: 'rgba(76,175,80,0.1)',
+            fill: true, tension: 0.4
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+});
+{% endif %}
+
+{% if inventory_status %}
+new Chart(document.getElementById('healthChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Healthy', 'Low', 'Critical'],
+        datasets: [{ data: [{{ inventory_status.healthy }}, {{ inventory_status.low }}, {{ inventory_status.critical }}], backgroundColor: ['#4CAF50', '#FFC107', '#F44336'] }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+{% endif %}
+
+{% if department_performance %}
+new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for d in department_performance %}'{{ d.name }}',{% endfor %}],
+        datasets: [{
+            label: 'Efficiency %',
+            data: [{% for d in department_performance %}{{ d.efficiency }},{% endfor %}],
+            backgroundColor: [{% for d in department_performance %}{% if d.efficiency >= 100 %}'#4CAF50'{% elif d.efficiency >= 80 %}'#FFC107'{% else %}'#F44336'{% endif %},{% endfor %}],
+            borderRadius: 6
+        }]
+    },
+    options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, max: 100 } } }
+});
+{% endif %}
+
+{% if department_performance %}
+new Chart(document.getElementById('costChart'), {
+    type: 'pie',
+    data: {
+        labels: [{% for d in department_performance %}'{{ d.name }}',{% endfor %}],
+        datasets: [{ data: [{% for d in department_performance %}{{ d.cost }},{% endfor %}], backgroundColor: colors }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+{% endif %}
+</script>
+{% endblock %}

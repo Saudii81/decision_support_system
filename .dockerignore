@@ -1,0 +1,14 @@
+*.pyc
+__pycache__/
+*.pyo
+*.log
+.git/
+.gitignore
+.env
+.env.local
+*.sqlite3
+media/
+staticfiles/
+logs/
+.venv/
+venv/

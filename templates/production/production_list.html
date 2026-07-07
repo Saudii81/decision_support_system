@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Production Records - DSS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-cogs me-2"></i>Production Records</h4>
+    <a href="{% url 'production:create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> New Record
+    </a>
+</div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="q" class="form-control" placeholder="Search products..." value="{{ request.GET.q }}">
+            </div>
+            <div class="col-md-3">
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in filter_form.fields.department.choices %}
+                    <option value="{{ dept.0 }}" {% if request.GET.department == dept.0|stringformat:'s' %}selected{% endif %}>{{ dept.1 }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_from" class="form-control" placeholder="From" value="{{ request.GET.date_from }}">
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_to" class="form-control" placeholder="To" value="{{ request.GET.date_to }}">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>Date</th>
+                        <th>Department</th>
+                        <th>Planned</th>
+                        <th>Actual</th>
+                        <th>Efficiency</th>
+                        <th>Cost</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td><a href="{% url 'production:detail' record.id %}" class="text-decoration-none">{{ record.product_name|truncatechars:30 }}</a></td>
+                        <td>{{ record.production_date }}</td>
+                        <td>{{ record.department.name }}</td>
+                        <td>{{ record.planned_quantity }}</td>
+                        <td>{{ record.actual_quantity }}</td>
+                        <td>
+                            <span class="badge {% if record.efficiency >= 100 %}bg-success{% elif record.efficiency >= 80 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ record.efficiency }}%
+                            </span>
+                        </td>
+                        <td>${{ record.production_cost|floatformat:0 }}</td>
+                        <td>
+                            <a href="{% url 'production:edit' record.id %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
+                            <a href="{% url 'production:delete' record.id %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No production records found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

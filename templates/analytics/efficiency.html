@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Efficiency Analysis - DSS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-percentage me-2"></i>Production Efficiency</h4>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Overall Efficiency</h6>
+                <h2 class="{% if efficiency_data.efficiency >= 100 %}text-success{% elif efficiency_data.efficiency >= 80 %}text-warning{% else %}text-danger{% endif %}">
+                    {{ efficiency_data.efficiency|floatformat:1 }}%
+                </h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total Planned</h6>
+                <h4>{{ efficiency_data.total_planned }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total Actual</h6>
+                <h4>{{ efficiency_data.total_actual }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0"><h5 class="mb-0">Department Efficiency Comparison</h5></div>
+    <div class="card-body">
+        <canvas id="deptEffChart" height="100"></canvas>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+{% if department_performance %}
+new Chart(document.getElementById('deptEffChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for d in department_performance %}'{{ d.name }}',{% endfor %}],
+        datasets: [{
+            label: 'Efficiency %',
+            data: [{% for d in department_performance %}{{ d.efficiency }},{% endfor %}],
+            backgroundColor: [{% for d in department_performance %}{% if d.efficiency >= 100 %}'#4CAF50'{% elif d.efficiency >= 80 %}'#FFC107'{% else %}'#F44336'{% endif %},{% endfor %}],
+            borderRadius: 6
+        }]
+    },
+    options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, max: 100 } } }
+});
+{% endif %}
+</script>
+{% endblock %}

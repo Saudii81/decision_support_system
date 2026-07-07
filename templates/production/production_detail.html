@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ record.product_name }} - DSS{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 d-flex justify-content-between">
+                <h5 class="mb-0">{{ record.product_name }}</h5>
+                <div>
+                    <a href="{% url 'production:edit' record.id %}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i> Edit</a>
+                    <a href="{% url 'production:delete' record.id %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Delete</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3 col-6">
+                        <div class="card bg-light border-0 text-center py-3">
+                            <small class="text-muted">Planned</small>
+                            <h4 class="mb-0">{{ record.planned_quantity }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card bg-light border-0 text-center py-3">
+                            <small class="text-muted">Actual</small>
+                            <h4 class="mb-0">{{ record.actual_quantity }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card bg-light border-0 text-center py-3">
+                            <small class="text-muted">Efficiency</small>
+                            <h4 class="mb-0 {% if record.efficiency >= 100 %}text-success{% elif record.efficiency >= 80 %}text-warning{% else %}text-danger{% endif %}">{{ record.efficiency }}%</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="card bg-light border-0 text-center py-3">
+                            <small class="text-muted">Cost/Unit</small>
+                            <h4 class="mb-0">${{ record.cost_per_unit }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <table class="table">
+                    <tr><th>Production Date</th><td>{{ record.production_date }}</td></tr>
+                    <tr><th>Department</th><td>{{ record.department.name }}</td></tr>
+                    <tr><th>Production Cost</th><td>${{ record.production_cost|floatformat:2 }}</td></tr>
+                    <tr><th>Variance</th><td class="{% if record.variance >= 0 %}text-success{% else %}text-danger{% endif %}">{{ record.variance }}</td></tr>
+                    <tr><th>Created By</th><td>{{ record.created_by.get_full_name|default:record.created_by.email }}</td></tr>
+                    <tr><th>Notes</th><td>{{ record.notes|default:'No notes' }}</td></tr>
+                    <tr><th>Created</th><td>{{ record.created_at|date:'Y-m-d H:i' }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

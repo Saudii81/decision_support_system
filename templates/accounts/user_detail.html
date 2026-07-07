@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ user_obj.get_full_name }} - DSS{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body py-4">
+                <i class="fas fa-user-circle fa-5x text-primary mb-3"></i>
+                <h5>{{ user_obj.get_full_name }}</h5>
+                <p class="text-muted mb-1">{{ user_obj.email }}</p>
+                <span class="badge {% if user_obj.role == 'ADMIN' %}bg-danger{% elif user_obj.role == 'MANAGER' %}bg-primary{% else %}bg-secondary{% endif %}">
+                    {{ user_obj.get_role_display }}
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 d-flex justify-content-between">
+                <h5 class="mb-0">User Details</h5>
+                <a href="{% url 'accounts:user_edit' user_obj.id %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-edit me-1"></i> Edit
+                </a>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th>Username</th><td>{{ user_obj.username }}</td></tr>
+                    <tr><th>Email</th><td>{{ user_obj.email }}</td></tr>
+                    <tr><th>First Name</th><td>{{ user_obj.first_name|default:'-' }}</td></tr>
+                    <tr><th>Last Name</th><td>{{ user_obj.last_name|default:'-' }}</td></tr>
+                    <tr><th>Role</th><td>{{ user_obj.get_role_display }}</td></tr>
+                    <tr><th>Department</th><td>{{ user_obj.department.name|default:'-' }}</td></tr>
+                    <tr><th>Phone</th><td>{{ user_obj.phone|default:'-' }}</td></tr>
+                    <tr><th>Active</th><td>{% if user_obj.is_active %}<i class="fas fa-check text-success"></i>{% else %}<i class="fas fa-times text-danger"></i>{% endif %}</td></tr>
+                    <tr><th>Joined</th><td>{{ user_obj.date_joined|date:'Y-m-d H:i' }}</td></tr>
+                    <tr><th>Last Login</th><td>{{ user_obj.last_login|date:'Y-m-d H:i'|default:'Never' }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
